@@ -13,3 +13,6 @@ data/uploads/soundpad/
 npm-debug.log*
 .DS_Store
 Thumbs.db
+
+# Vídeos em qualidade máxima para portfólio (locais)
+portfolio-media/

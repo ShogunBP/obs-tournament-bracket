@@ -6,18 +6,15 @@ Sistema web em tempo real para gerenciamento e transmissão ao vivo de campeonat
 
 ## Demonstração
 
-<table>
-  <tr>
-    <td align="center" width="50%">
-      <strong>Overlays (Fases 1, 2, Final e Campeão)</strong><br />
-      <img src="assets/overlay-demo.webp" alt="Demonstração dos Overlays" width="100%" />
-    </td>
-    <td align="center" width="50%">
-      <strong>Painel de Controle (<code>/painel</code>)</strong><br />
-      <img src="assets/panel-demo.webp" alt="Demonstração do Painel de Controle" width="100%" />
-    </td>
-  </tr>
-</table>
+<p align="center">
+  <strong>Overlays (Fases 1, 2, Final e Campeão)</strong><br />
+  <img src="assets/overlay-demo.webp" alt="Demonstração dos Overlays" width="820" />
+</p>
+
+<p align="center">
+  <strong>Painel de Controle (<code>/painel</code>)</strong><br />
+  <img src="assets/panel-demo.webp" alt="Demonstração do Painel de Controle" width="820" />
+</p>
 
 <p align="center">
   🎮 <a href="https://shogunbp.github.io/obs-tournament-bracket/demo.html"><strong>Ver Demo ao Vivo (Interativa no Navegador)</strong></a><br />

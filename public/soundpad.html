@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soundpad — Copa Bomba Patch</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/soundpad.css" />
+</head>
+
+<body>
+  <header class="sp-topbar">
+    <div class="sp-brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Soundpad — Copa Bomba Patch</h1>
+        <p class="subtitle">Controle independente sincronizado com o Painel e OBS</p>
+      </div>
+      <span id="sp-sse-badge" class="status-badge status-connecting">Conectando...</span>
+    </div>
+    <div class="sp-top-actions">
+      <a href="/painel" class="btn btn-secondary">Voltar ao Painel</a>
+    </div>
+  </header>
+
+  <section class="sp-toolbar">
+    <div class="sp-toolbar-group">
+      <button id="btn-sp-stop-all" type="button" class="btn btn-danger-outline">Parar Todos os Sons</button>
+      <button id="btn-sp-mute-panel" type="button" class="btn btn-secondary">Painel: Som</button>
+      <button id="btn-sp-mute-live" type="button" class="btn btn-secondary">Live (OBS): Som</button>
+      <label class="sp-local-listen" title="Desmarque se você já estiver ouvindo pelo /painel no mesmo PC">
+        <input id="sp-listen-here" type="checkbox" checked />
+        <span>Ouvir nesta aba</span>
+      </label>
+    </div>
+    <div class="sp-global-vol">
+      <span>Volume Global</span>
+      <input id="sp-global-vol" type="range" min="0" max="100" value="85" />
+      <output id="sp-global-vol-label">85%</output>
+    </div>
+  </section>
+
+  <main class="sp-main">
+    <div id="sp-grid" class="sp-grid" aria-live="polite"></div>
+  </main>
+
+  <div id="sp-modal" class="modal-backdrop" hidden>
+    <div class="modal sp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sp-modal-title">
+      <div class="modal-header">
+        <h2 id="sp-modal-title">Adicionar Som ao Soundpad</h2>
+        <button type="button" id="btn-sp-modal-close" class="btn-icon" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="sp-form" class="modal-body">
+        <input id="sp-edit-id" type="hidden" value="" />
+        <input id="sp-audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" hidden />
+        <input id="sp-image" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" hidden />
+
+        <div class="sp-identity-row">
+          <div class="sp-cover-wrap">
+            <button type="button" id="sp-cover-picker" class="sp-cover-picker" title="Escolher foto/capa do som">
+              <img id="sp-img-preview" alt="Capa" hidden />
+              <div id="sp-img-placeholder" class="sp-cover-placeholder">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Foto</span>
+              </div>
+              <span class="sp-cover-hover">Trocar</span>
+            </button>
+            <button type="button" id="btn-sp-clear-cover" class="sp-cover-clear" title="Remover foto" hidden>&times;</button>
+          </div>
+
+          <label class="field sp-name-field">
+            <span>Nome do botão</span>
+            <input id="sp-name" type="text" placeholder="Ex: Gol do Brasil, Risada, Buzina..." maxlength="60" required />
+            <small class="sp-field-hint">Clique no quadrado ao lado para adicionar uma foto opcional ao botão.</small>
+          </label>
+        </div>
+
+        <div id="sp-audio-dropzone" class="sp-audio-dropzone" tabindex="0" role="button" aria-label="Selecionar arquivo de áudio">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div class="sp-drop-text">
+            <strong>Selecionar arquivo de áudio</strong>
+            <span>Clique ou arraste MP3, WAV, OGG, M4A ou WEBM</span>
+          </div>
+        </div>
+
+        <div id="sp-trimmer-box" class="sp-trimmer-box" hidden>
+          <div class="sp-trimmer-head">
+            <div class="sp-trimmer-title">
+              <span id="sp-trim-filename" class="sp-trim-filename">audio.mp3</span>
+              <span id="sp-trim-duration-badge" class="sp-trim-badge">0.00s</span>
+            </div>
+            <button type="button" id="btn-sp-change-audio" class="btn btn-ghost btn-sm">Trocar áudio</button>
+          </div>
+
+          <div class="sp-waveform-wrap">
+            <canvas id="sp-waveform-canvas" width="520" height="86"></canvas>
+          </div>
+
+          <div class="sp-trim-controls">
+            <button type="button" id="btn-sp-preview-play" class="btn btn-primary btn-sm sp-play-btn" title="Ouvir trecho selecionado">
+              <svg id="sp-play-icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span id="sp-play-label">Ouvir corte</span>
+            </button>
+
+            <div class="sp-trim-inputs">
+              <label class="sp-time-box">
+                <span>Início (s)</span>
+                <input id="sp-trim-start" type="number" min="0" step="0.01" value="0.00" />
+              </label>
+              <label class="sp-time-box">
+                <span>Fim (s)</span>
+                <input id="sp-trim-end" type="number" min="0" step="0.01" value="0.00" />
+              </label>
+            </div>
+
+            <button type="button" id="btn-sp-trim-reset" class="btn btn-ghost btn-sm">Inteiro</button>
+          </div>
+        </div>
+
+        <label class="field">
+          <div class="range-head">
+            <span>Volume individual deste som</span>
+            <output id="sp-vol-label">100%</output>
+          </div>
+          <input id="sp-vol" type="range" min="0" max="100" step="1" value="100" />
+        </label>
+        <div class="field">
+          <span>Eventos automáticos (opcional — pode marcar vários)</span>
+          <div class="sp-events-grid">
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="match_start" /><span>Iniciar jogo</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="goal" /><span>Gol marcado</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="match_end" /><span>Encerrar jogo</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="qualify" /><span>Classificar / Avançar</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="champion" /><span>Campeão da Final</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="phase_change" /><span>Troca de fase</span></label>
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="btn-sp-cancel" class="btn btn-secondary">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Som</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="/soundpad.js"></script>
+</body>
+
+</html>

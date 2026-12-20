@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Copa Bomba Patch — Overlay OBS (Demo ao Vivo)</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@600;700;800&display=swap"
+    rel="stylesheet"
+  />
+  <link rel="stylesheet" href="./overlay.css" />
+  <style>
+    #stage.phase-1 { background-image: url('../assets/bg.png'); }
+    #stage.phase-2 { background-image: url('../assets/bg-2.png'); }
+    #stage.phase-3 { background-image: url('../assets/bg-3.png'); }
+    #stage.phase-4 { background-image: url('../assets/bg-4.png'); }
+  </style>
+</head>
+<body>
+  <div id="viewport">
+    <div id="stage" class="phase-1">
+      <div id="layer-phase1" class="phase-layer"></div>
+      <div id="layer-phase2" class="phase-layer" hidden></div>
+      <div id="layer-phase3" class="phase-layer" hidden></div>
+      <div id="layer-phase4" class="phase-layer" hidden></div>
+    </div>
+    <iframe id="transition-frame" src="./transicao-copa-bomba-patch.html?clean" hidden title="Transição"></iframe>
+    <iframe id="loading-frame" src="./loading-copa-bomba-patch.html?manual=1" title="Carregando"></iframe>
+  </div>
+  <script src="./demo-mock.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/@tsparticles/confetti@4.6.0/tsparticles.confetti.bundle.min.js"></script>
+  <script src="./confetti-engine.js"></script>
+  <script src="./overlay.js"></script>
+</body>
+</html>

@@ -1,0 +1,1542 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Painel — Copa Bomba Patch (4ª Edição)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="/panel.css" />
+</head>
+
+<body>
+  <header class="topbar">
+    <div class="topbar-left">
+      <div class="brand-dot"></div>
+      <div>
+        <h1>Painel — Copa Bomba Patch (4ª Edição)</h1>
+        <p class="subtitle">Controle em tempo real para Overlay OBS</p>
+      </div>
+      <span id="sse-badge" class="status-badge status-connecting">Conectando...</span>
+    </div>
+    <div class="phase-switcher" role="group" aria-label="Selecionar Fase">
+      <button type="button" class="phase-btn active" data-phase="1">Fase 1 (32)</button>
+      <button type="button" class="phase-btn" data-phase="2">Fase 2 (16)</button>
+      <button type="button" class="phase-btn" data-phase="3">Final (2)</button>
+      <button type="button" class="phase-btn" data-phase="4">Campeão (1)</button>
+    </div>
+    <div class="topbar-actions">
+      <a href="/" target="_blank" rel="noopener" class="btn btn-secondary">Abrir Overlay</a>
+      <a href="/soundpad" target="_blank" rel="noopener" class="btn btn-secondary">Abrir Soundpad</a>
+      <button id="btn-copy-obs" type="button" class="btn btn-secondary">Copiar URL OBS</button>
+      <button id="btn-toggle-preview" type="button" class="btn btn-secondary">Preview ao Vivo</button>
+      <button id="btn-open-settings" type="button" class="btn btn-primary">Configurações / Backup</button>
+    </div>
+  </header>
+
+  <section id="preview-drawer" class="preview-drawer" hidden>
+    <div id="preview-workspace" class="preview-workspace">
+      <aside id="sp-preview-left-panel" class="sp-left-panel" aria-label="Controles do Soundpad">
+        <div class="sp-left-head">
+          <div>
+            <h2>Soundpad</h2>
+            <span class="sp-sub">Controles</span>
+          </div>
+          <a href="/soundpad" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" title="Abrir página dedicada">Expandir</a>
+        </div>
+        <div id="sp-preview-controls" class="sp-controls-bar"></div>
+      </aside>
+
+      <div class="preview-card">
+        <div class="preview-header">
+          <span>Preview ao Vivo (16:9)</span>
+          <button id="btn-close-preview" type="button" class="btn btn-ghost btn-sm">Fechar</button>
+        </div>
+        <div class="preview-frame-wrap">
+          <iframe id="preview-iframe" title="Preview Overlay OBS" loading="lazy"></iframe>
+        </div>
+      </div>
+
+      <aside id="soundpad-preview-right" class="sp-right-pads" aria-label="Botões do Soundpad"></aside>
+    </div>
+  </section>
+
+  <div id="workspace-layout" class="workspace-layout">
+  <main class="container">
+    <div id="phase1-view">
+      <section class="toolbar">
+        <div class="search-wrap">
+          <input id="search-input" type="search" placeholder="Buscar jogador ou time..." autocomplete="off" />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar confrontos">
+          <button type="button" class="pill active" data-filter="open">Em aberto</button>
+          <button type="button" class="pill" data-filter="qualified">Classificados/Encerrados</button>
+          <button type="button" class="pill" data-filter="all">Todos (16)</button>
+        </div>
+        <div id="summary-stats" class="summary-stats">
+          <span>0/16 classificados</span>
+          <span>0 gols</span>
+        </div>
+      </section>
+
+      <section id="matches-list" class="matches-list" aria-live="polite"></section>
+    </div>
+
+    <div id="phase2-view" hidden>
+      <div class="p2-round-tabs" role="tablist" aria-label="Etapas da Fase 2">
+        <button type="button" class="p2-round-tab active" data-round="oitavas" role="tab" aria-selected="true">
+          Oitavas de Final <span id="p2-tab-count-oitavas" class="tab-count">8</span>
+        </button>
+        <button type="button" class="p2-round-tab" data-round="quartas" role="tab" aria-selected="false">
+          Quartas de Final <span id="p2-tab-count-quartas" class="tab-count">4</span>
+        </button>
+        <button type="button" class="p2-round-tab" data-round="semis" role="tab" aria-selected="false">
+          Semifinais <span id="p2-tab-count-semis" class="tab-count">2</span>
+        </button>
+      </div>
+
+      <section class="toolbar">
+        <div class="search-wrap">
+          <input id="p2-search-input" type="search" placeholder="Buscar jogador ou time..." autocomplete="off" />
+        </div>
+        <div class="filter-pills" role="group" aria-label="Filtrar confrontos da etapa">
+          <button type="button" class="p2-status-pill active" data-p2-filter="open">Em aberto</button>
+          <button type="button" class="p2-status-pill" data-p2-filter="qualified">Classificados/Encerrados</button>
+          <button type="button" class="p2-status-pill" data-p2-filter="all">Todos</button>
+        </div>
+        <div class="p2-actions">
+          <button id="btn-import-phase1" type="button" class="btn btn-primary">
+            Puxar Classificados da Fase 1 (0/16)
+          </button>
+          <button id="btn-reset-phase2" type="button" class="btn btn-danger-outline">
+            Limpar Fase 2
+          </button>
+        </div>
+      </section>
+
+      <div id="phase2-sections" class="p2-sections" aria-live="polite"></div>
+    </div>
+
+    <div id="phase3-view" hidden>
+      <section class="toolbar">
+        <h2 class="p2-section-title">Grande Final</h2>
+        <div class="p2-actions">
+          <button id="btn-import-phase2" type="button" class="btn btn-primary">
+            Puxar Finalistas da Fase 2 (0/2)
+          </button>
+          <button id="btn-reset-phase3" type="button" class="btn btn-danger-outline">
+            Limpar Final
+          </button>
+        </div>
+      </section>
+      <div id="phase3-card-wrap" class="p3-card-wrap" aria-live="polite"></div>
+    </div>
+
+    <div id="phase4-view" hidden>
+      <section class="toolbar">
+        <h2 class="p2-section-title">Grande Vencedor do Campeonato</h2>
+        <div class="p2-actions">
+          <button id="btn-phase4-replay" type="button" class="btn btn-primary">
+            Reexecutar Entrada &amp; Confetes no OBS
+          </button>
+          <button id="btn-phase4-open-cfg" type="button" class="btn btn-secondary">
+            Ajustar Efeitos do Campeão
+          </button>
+        </div>
+      </section>
+      <div id="phase4-card-wrap" class="p4-card-wrap" aria-live="polite"></div>
+    </div>
+  </main>
+
+  <aside id="soundpad-sidebar" class="soundpad-sidebar" aria-label="Soundpad">
+    <div class="sp-sidebar-head">
+      <div>
+        <h2>Soundpad</h2>
+        <span class="sp-sub">Painel & Live OBS</span>
+      </div>
+      <a href="/soundpad" target="_blank" rel="noopener" class="btn btn-ghost btn-sm" title="Abrir em janela separada">Expandir</a>
+    </div>
+    <div id="sp-sidebar-controls" class="sp-controls-bar"></div>
+    <div id="sp-sidebar-grid" class="sp-pad-grid"></div>
+  </aside>
+  </div>
+
+  <!-- Soundpad Item CRUD Modal -->
+  <div id="soundpad-modal" class="modal-backdrop" hidden>
+    <div class="modal sp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="soundpad-modal-title">
+      <div class="modal-header">
+        <h2 id="soundpad-modal-title">Adicionar Som ao Soundpad</h2>
+        <button type="button" class="btn-icon" data-close-modal="soundpad-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="soundpad-form" class="modal-body">
+        <input id="sp-edit-id" type="hidden" value="" />
+        <input id="sp-item-audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" hidden />
+        <input id="sp-item-image" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" hidden />
+
+        <div class="sp-identity-row">
+          <div class="sp-cover-wrap">
+            <button type="button" id="sp-cover-picker" class="sp-cover-picker" title="Escolher foto/capa do som">
+              <img id="sp-image-preview" alt="Capa" hidden />
+              <div id="sp-image-placeholder" class="sp-cover-placeholder">
+                <svg viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><polyline points="21 15 16 10 5 21"/></svg>
+                <span>Foto</span>
+              </div>
+              <span class="sp-cover-hover">Trocar</span>
+            </button>
+            <button type="button" id="btn-sp-clear-cover" class="sp-cover-clear" title="Remover foto" hidden>&times;</button>
+          </div>
+
+          <label class="select-field sp-name-field">
+            <span>Nome do botão</span>
+            <input id="sp-item-name" type="text" class="tr-input" placeholder="Ex: Gol do Brasil, Risada, Buzina..." maxlength="60" required />
+            <span class="sp-field-hint">Clique no quadrado ao lado para adicionar uma foto opcional ao botão.</span>
+          </label>
+        </div>
+
+        <div id="sp-audio-dropzone" class="sp-audio-dropzone" tabindex="0" role="button" aria-label="Selecionar arquivo de áudio">
+          <svg viewBox="0 0 24 24"><path d="M9 18V5l12-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="18" cy="16" r="3"/></svg>
+          <div class="sp-drop-text">
+            <strong>Selecionar arquivo de áudio</strong>
+            <span>Clique ou arraste MP3, WAV, OGG, M4A ou WEBM</span>
+          </div>
+        </div>
+
+        <div id="sp-trimmer-box" class="sp-trimmer-box" hidden>
+          <div class="sp-trimmer-head">
+            <div class="sp-trimmer-title">
+              <span id="sp-trim-filename" class="sp-trim-filename">audio.mp3</span>
+              <span id="sp-trim-duration-badge" class="sp-trim-badge">0.00s</span>
+            </div>
+            <button type="button" id="btn-sp-change-audio" class="btn btn-ghost btn-sm">Trocar áudio</button>
+          </div>
+
+          <div class="sp-waveform-wrap">
+            <canvas id="sp-waveform-canvas" width="520" height="86"></canvas>
+          </div>
+
+          <div class="sp-trim-controls">
+            <button type="button" id="btn-sp-preview-play" class="btn btn-primary btn-sm sp-play-btn" title="Ouvir trecho selecionado">
+              <svg id="sp-play-icon" viewBox="0 0 24 24"><polygon points="6 4 20 12 6 20 6 4"/></svg>
+              <span id="sp-play-label">Ouvir corte</span>
+            </button>
+
+            <div class="sp-trim-inputs">
+              <label class="sp-time-box">
+                <span>Início (s)</span>
+                <input id="sp-trim-start" type="number" min="0" step="0.01" value="0.00" />
+              </label>
+              <label class="sp-time-box">
+                <span>Fim (s)</span>
+                <input id="sp-trim-end" type="number" min="0" step="0.01" value="0.00" />
+              </label>
+            </div>
+
+            <button type="button" id="btn-sp-trim-reset" class="btn btn-ghost btn-sm">Inteiro</button>
+          </div>
+        </div>
+
+        <label class="range-field">
+          <div class="range-head">
+            <span>Volume individual deste som</span>
+            <output id="sp-item-volume-label">100%</output>
+          </div>
+          <input id="sp-item-volume" type="range" min="0" max="100" step="1" value="100" />
+        </label>
+
+        <div class="select-field">
+          <span>Eventos automáticos (opcional — pode marcar vários)</span>
+          <div class="sp-events-grid" id="sp-events-grid">
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="match_start" /><span>Iniciar jogo</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="goal" /><span>Gol marcado</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="match_end" /><span>Encerrar jogo</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="qualify" /><span>Classificar / Avançar</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="champion" /><span>Campeão da Final</span></label>
+            <label class="sp-event-chip"><input type="checkbox" name="sp-event" value="phase_change" /><span>Troca de fase</span></label>
+          </div>
+        </div>
+
+        <div class="sp-modal-actions">
+          <button type="button" class="btn btn-secondary" data-close-modal="soundpad-modal">Cancelar</button>
+          <button id="sp-submit-btn" type="submit" class="btn btn-primary">Salvar Som</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Logo Picker Modal -->
+  <div id="logo-modal" class="modal-backdrop" hidden>
+    <div class="modal" role="dialog" aria-modal="true" aria-labelledby="logo-modal-title">
+      <div class="modal-header">
+        <h2 id="logo-modal-title">Selecionar Logo do Time</h2>
+        <button type="button" class="btn-icon" data-close-modal="logo-modal" aria-label="Fechar">&times;</button>
+      </div>
+      <div class="modal-body">
+        <div id="logo-dropzone" class="dropzone" tabindex="0">
+          <input id="logo-file-input" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" hidden />
+          <p class="dropzone-title">Clique para enviar ou arraste a imagem aqui</p>
+          <p class="dropzone-hint">PNG, JPG, WEBP, SVG ou GIF (máx. 5MB)</p>
+        </div>
+
+        <div class="url-row">
+          <input id="logo-url-input" type="url" placeholder="Ou cole a URL de uma imagem (https://...)" />
+          <button id="btn-apply-logo-url" type="button" class="btn btn-primary">Usar URL</button>
+        </div>
+
+        <div class="gallery-section">
+          <div class="gallery-header">
+            <span>Logos enviadas</span>
+            <button id="btn-clear-side-logo" type="button" class="btn btn-ghost btn-sm">Remover logo deste time</button>
+          </div>
+          <div id="logo-gallery" class="logo-gallery"></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings / Backup Modal (Wide Tabbed Layout) -->
+  <div id="settings-modal" class="modal-backdrop" hidden>
+    <div class="modal modal-wide" role="dialog" aria-modal="true" aria-labelledby="settings-modal-title">
+      <div class="modal-header">
+        <div>
+          <h2 id="settings-modal-title">Configurações do Campeonato</h2>
+          <p class="modal-subtitle">Teste nos previews ao vivo e clique em Aplicar ou Salvar para atualizar o OBS</p>
+        </div>
+        <button type="button" class="btn-icon" data-close-modal="settings-modal" aria-label="Fechar">&times;</button>
+      </div>
+
+      <div class="settings-shell">
+        <aside class="settings-sidebar" role="tablist" aria-label="Categorias de configuração">
+          <button type="button" class="settings-tab active" data-tab="geral" role="tab" aria-selected="true">
+            <svg class="tab-svg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+            <span>Geral & Overlay</span>
+          </button>
+
+          <div class="settings-accordion" id="anim-accordion">
+            <button type="button" id="btn-anim-accordion" class="settings-tab settings-accordion-btn" aria-expanded="false">
+              <svg class="tab-svg" viewBox="0 0 24 24"><path d="M12 3l1.9 5.8L20 11l-6.1 2.2L12 19l-1.9-5.8L4 11l6.1-2.2z"/></svg>
+              <span>Animações</span>
+              <svg class="tab-chevron" viewBox="0 0 24 24"><polyline points="6 9 12 15 18 9"/></svg>
+            </button>
+            <div class="settings-subtabs" id="anim-subtabs" hidden>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-confetes" role="tab" aria-selected="false">
+                <span>Confetes</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-loading" role="tab" aria-selected="false">
+                <span>Carregamento</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-transicao" role="tab" aria-selected="false">
+                <span>Transição</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-gol" role="tab" aria-selected="false">
+                <span>Gol, Dano & Início</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-escudos3d" role="tab" aria-selected="false">
+                <span>Escudos 3D (Final)</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-champ-badge3d" role="tab" aria-selected="false">
+                <span>Campeão: Escudo 3D</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-champ-logo3d" role="tab" aria-selected="false">
+                <span>Campeão: Logo 3D</span>
+              </button>
+              <button type="button" class="settings-tab settings-subtab" data-tab="anim-champ-confetti" role="tab" aria-selected="false">
+                <span>Campeão: Confetes</span>
+              </button>
+            </div>
+          </div>
+
+          <button type="button" class="settings-tab" data-tab="audio" role="tab" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24"><polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/><path d="M15.54 8.46a5 5 0 0 1 0 7.07"/><path d="M19.07 4.93a10 10 0 0 1 0 14.14"/></svg>
+            <span>Áudio (Classificação)</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="soundpad" role="tab" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1.5"/><rect x="14" y="3" width="7" height="7" rx="1.5"/><rect x="3" y="14" width="7" height="7" rx="1.5"/><rect x="14" y="14" width="7" height="7" rx="1.5"/></svg>
+            <span>Soundpad</span>
+          </button>
+          <button type="button" class="settings-tab" data-tab="backup" role="tab" aria-selected="false">
+            <svg class="tab-svg" viewBox="0 0 24 24"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+            <span>Backup & Reset</span>
+          </button>
+        </aside>
+
+        <div class="settings-content">
+          <!-- TAB 1: GERAL & OVERLAY -->
+          <section class="settings-pane active" data-pane="geral">
+            <div class="pane-header">
+              <div>
+                <h3>Geral & Aparência do Overlay</h3>
+                <p>Personalize como os confrontos, escudos e nicks aparecem na transmissão.</p>
+              </div>
+              <button id="btn-reset-visual-settings" type="button" class="btn btn-ghost btn-sm">Restaurar padrão</button>
+            </div>
+
+            <div class="settings-group">
+              <label class="toggle-row">
+                <div>
+                  <strong>Escurecer eliminados no overlay</strong>
+                  <span>Reduz a opacidade do time eliminado quando houver classificado</span>
+                </div>
+                <input id="setting-dim-eliminated" type="checkbox" class="switch" />
+              </label>
+
+              <label class="range-field">
+                <div class="range-head">
+                  <span>Opacidade dos eliminados</span>
+                  <output id="eliminated-opacity-label">36%</output>
+                </div>
+                <input id="setting-eliminated-opacity" type="range" min="15" max="85" step="1" value="36" />
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <strong>Mostrar time nos Classificados (Fase 1)</strong>
+                  <span>Exibe o nome do time ao lado do jogador na coluna da direita</span>
+                </div>
+                <input id="setting-show-team" type="checkbox" class="switch" />
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <div class="color-row">
+                <div>
+                  <strong>Cor do nick dos jogadores</strong>
+                  <span>Cor discreta aplicada aos nomes dos jogadores em todas as fases</span>
+                </div>
+                <div class="color-picker-wrap">
+                  <input id="setting-player-color" type="color" value="#576574" />
+                  <code id="player-color-hex">#576574</code>
+                </div>
+              </div>
+
+              <label class="range-field">
+                <div class="range-head">
+                  <span>Tamanho das logos nas Fases 1 e 2</span>
+                  <output id="logo-size-label">80 px</output>
+                </div>
+                <input id="setting-logo-size" type="range" min="56" max="96" step="2" value="80" />
+              </label>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2A: CONFETES -->
+          <section class="settings-pane" data-pane="anim-confetes">
+            <div class="pane-header">
+              <div>
+                <h3>Animação de Confetes</h3>
+                <p>Dispara uma explosão realista exatamente onde o time classificado aparece.</p>
+              </div>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Confetes ao classificar</strong>
+                      <span>Dispara uma explosão de confetes onde o time classificado aparece</span>
+                    </div>
+                    <input id="setting-confetti-enabled" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <label class="range-field">
+                    <div class="range-head">
+                      <span>Quantidade de partículas de confete</span>
+                      <output id="confetti-count-label">200</output>
+                    </div>
+                    <input id="setting-confetti-count" type="range" min="50" max="400" step="10" value="200" />
+                  </label>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview de Confetes</span>
+                  <div class="preview-head-actions">
+                    <label class="preview-loop-toggle" title="Repetir automaticamente">
+                      <input id="confetti-preview-loop" type="checkbox" />
+                      <span>Loop</span>
+                    </label>
+                    <button id="btn-test-confetti" type="button" class="btn btn-primary btn-sm">Testar Confetes</button>
+                  </div>
+                </div>
+                <div class="confetti-preview-stage">
+                  <div class="confetti-preview-target">
+                    <span class="confetti-team-pill">TIME CLASSIFICADO</span>
+                  </div>
+                  <canvas id="confetti-preview-canvas"></canvas>
+                </div>
+                <p class="preview-box-hint">Ajuste a quantidade de partículas ao lado e teste a explosão aqui.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2B: CARREGAMENTO (LOADING) -->
+          <section class="settings-pane" data-pane="anim-loading">
+            <div class="pane-header">
+              <div>
+                <h3>Carregamento Inicial (Overlay OBS)</h3>
+                <p>Tela de abertura animada Copa Bomba Patch exibida ao carregar a fonte no OBS.</p>
+              </div>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Loading inicial (Overlay OBS)</strong>
+                      <span>Exibe a tela de abertura animada Copa Bomba Patch ao carregar o overlay</span>
+                    </div>
+                    <input id="setting-loading-enabled" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <label class="range-field">
+                    <div class="range-head">
+                      <span>Duração mínima do loading</span>
+                      <output id="loading-duration-label">1.2 s</output>
+                    </div>
+                    <input id="setting-loading-duration" type="range" min="0.4" max="4.0" step="0.1" value="1.2" />
+                  </label>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview do Loading</span>
+                  <div class="preview-head-actions">
+                    <label class="preview-loop-toggle" title="Repetir automaticamente">
+                      <input id="loading-preview-loop" type="checkbox" />
+                      <span>Loop</span>
+                    </label>
+                    <button id="btn-test-loading" type="button" class="btn btn-primary btn-sm">Testar Loading</button>
+                  </div>
+                </div>
+                <div class="loading-preview-stage">
+                  <div class="tr-preview-scene scene-b">
+                    <strong>OVERLAY PRONTO</strong>
+                    <span>A tabela aparece após a abertura</span>
+                  </div>
+                  <iframe id="loading-preview-frame" src="/loading-copa-bomba-patch.html?manual=1" title="Preview Loading Inicial"></iframe>
+                </div>
+                <p class="preview-box-hint">Ajuste a duração mínima ao lado e clique em Testar Loading (ou ative Loop).</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2C: TRANSIÇÃO -->
+          <section class="settings-pane" data-pane="anim-transicao">
+            <div class="pane-header">
+              <div>
+                <h3>Transição entre Fases</h3>
+                <p>Ajuste a vinheta animada Copa Bomba Patch exibida ao trocar de fase.</p>
+              </div>
+              <button id="btn-reset-transition" type="button" class="btn btn-ghost btn-sm">Restaurar aba</button>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Ativar transição entre fases</strong>
+                      <span>Usa a vinheta com ondas ao alternar entre Fase 1, Fase 2 e Final</span>
+                    </div>
+                    <input id="setting-tr-enabled" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Mostrar logo da Copa na transição</strong>
+                      <span>Exibe a marca da Copa Bomba Patch no centro durante a cobertura total</span>
+                    </div>
+                    <input id="setting-tr-logo" type="checkbox" class="switch" checked />
+                  </label>
+                </div>
+
+                <div class="settings-group">
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Duração de cada onda</span>
+                        <output id="tr-duration-label">0.95 s</output>
+                      </div>
+                      <input id="setting-tr-duration" type="range" min="0.45" max="1.6" step="0.05" value="0.95" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tempo de cobertura</span>
+                        <output id="tr-hold-label">0.50 s</output>
+                      </div>
+                      <input id="setting-tr-hold" type="range" min="0.1" max="1.5" step="0.05" value="0.5" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Intensidade das ondas</span>
+                        <output id="tr-wave-label">75%</output>
+                      </div>
+                      <input id="setting-tr-wave" type="range" min="0" max="100" step="5" value="75" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Esmaecer (início e fim)</span>
+                        <output id="tr-fade-label">0.35 s</output>
+                      </div>
+                      <input id="setting-tr-fade" type="range" min="0" max="0.6" step="0.05" value="0.35" />
+                    </label>
+                  </div>
+
+                  <div class="select-field">
+                    <label for="setting-tr-direction">Direção das ondas</label>
+                    <select id="setting-tr-direction" class="tr-select">
+                      <option value="down">De cima para baixo</option>
+                      <option value="up">De baixo para cima</option>
+                      <option value="right">Da esquerda para direita</option>
+                      <option value="left">Da direita para esquerda</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview da Transição</span>
+                  <div class="preview-head-actions">
+                    <label class="preview-loop-toggle" title="Repetir automaticamente">
+                      <input id="tr-preview-loop" type="checkbox" />
+                      <span>Loop</span>
+                    </label>
+                    <button id="btn-test-transition" type="button" class="btn btn-primary btn-sm">Testar Transição</button>
+                  </div>
+                </div>
+                <div id="tr-preview-stage" class="tr-preview-stage">
+                  <div id="tr-preview-scene" class="tr-preview-scene">
+                    <strong id="tr-preview-scene-label">FASE 1</strong>
+                    <span>Prévia da troca de cena</span>
+                  </div>
+                  <iframe id="tr-preview-frame" src="/transicao-copa-bomba-patch.html?clean" title="Preview Transição"></iframe>
+                </div>
+                <p class="preview-box-hint">Teste os ajustes aqui ao vivo antes de clicar em Aplicar ou Salvar.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2D: GOL, DANO & INÍCIO -->
+          <section class="settings-pane" data-pane="anim-gol">
+            <div class="pane-header">
+              <div>
+                <h3>Gol, Dano & Início de Jogo</h3>
+                <p>Piscada quando a partida começa e efeitos visuais de gol marcado / sofrido.</p>
+              </div>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Piscada ao iniciar jogo</strong>
+                      <span>Faz os dois times piscarem suavemente quando você clica em "Iniciar jogo"</span>
+                    </div>
+                    <input id="setting-start-flash" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Animação de gol e dano</strong>
+                      <span>Placar pulsa na cor de gol e o adversário treme na cor de dano</span>
+                    </div>
+                    <input id="setting-goal-anim" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <div class="settings-two-col">
+                    <div class="color-row compact">
+                      <div>
+                        <strong>Cor do gol marcado</strong>
+                      </div>
+                      <div class="color-picker-wrap">
+                        <input id="setting-goal-color" type="color" value="#22c55e" />
+                        <code id="goal-color-hex">#22c55e</code>
+                      </div>
+                    </div>
+                    <div class="color-row compact">
+                      <div>
+                        <strong>Cor do dano (gol sofrido)</strong>
+                      </div>
+                      <div class="color-picker-wrap">
+                        <input id="setting-damage-color" type="color" value="#e11d48" />
+                        <code id="damage-color-hex">#e11d48</code>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview Gol & Início</span>
+                </div>
+                <div id="gol-preview-stage" class="gol-preview-stage">
+                  <div class="gol-preview-row">
+                    <div id="gol-pv-left-box" class="gol-pv-team">
+                      <span class="gol-pv-team-name">Time A</span>
+                    </div>
+                    <div class="gol-pv-score">
+                      <span id="gol-pv-score-left">2</span>
+                    </div>
+                    <div class="gol-pv-score">
+                      <span id="gol-pv-score-right">1</span>
+                    </div>
+                    <div id="gol-pv-right-box" class="gol-pv-team">
+                      <span class="gol-pv-team-name">Time B</span>
+                    </div>
+                  </div>
+                </div>
+                <div class="b3d-preview-actions">
+                  <button id="btn-test-start-flash" type="button" class="btn btn-secondary btn-sm">Testar Início (Piscada)</button>
+                  <button id="btn-test-goal-anim" type="button" class="btn btn-primary btn-sm">Testar Gol / Dano</button>
+                </div>
+                <p class="preview-box-hint">As cores escolhidas ao lado são aplicadas diretamente nesta prévia.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2E: ESCUDOS 3D (FINAL) -->
+          <section class="settings-pane" data-pane="anim-escudos3d">
+            <div class="pane-header">
+              <div>
+                <h3>Escudos 3D da Final (Tuning)</h3>
+                <p>Balanço contínuo, giro 360° ao marcar gol, profundidade, brilho e detecção automática de estrelas.</p>
+              </div>
+              <button id="btn-reset-badge3d" type="button" class="btn btn-ghost btn-sm">Restaurar aba</button>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <div class="group-title">Estrelas & Cor das Laterais</div>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Detectar estrelas automaticamente</strong>
+                      <span>Identifica estrelas soltas acima do escudo e aplica a cor de cada estrela no fundo/lateral 3D</span>
+                    </div>
+                    <input id="setting-b3d-autostars" type="checkbox" class="switch" checked />
+                  </label>
+
+                  <label class="range-field">
+                    <div class="range-head">
+                      <span>Escurecer laterais e verso</span>
+                      <output id="b3d-shade-label">50%</output>
+                    </div>
+                    <input id="setting-b3d-shade" type="range" min="0" max="85" step="1" value="50" />
+                  </label>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Balanço & Giro 360° (ao marcar gol)</div>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Ângulo do balanço</span>
+                        <output id="b3d-amp-label">25°</output>
+                      </div>
+                      <input id="setting-b3d-amp" type="range" min="0" max="65" step="1" value="25" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tempo por balanço</span>
+                        <output id="b3d-period-label">3.5 s</output>
+                      </div>
+                      <input id="setting-b3d-period" type="range" min="0.8" max="5" step="0.1" value="3.5" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Duração do giro 360°</span>
+                        <output id="b3d-duration-label">0.92 s</output>
+                      </div>
+                      <input id="setting-b3d-duration" type="range" min="0.35" max="3" step="0.01" value="0.92" />
+                    </label>
+
+                    <div class="select-field">
+                      <label for="setting-b3d-ease">Curva ease do giro 360°</label>
+                      <select id="setting-b3d-ease" class="tr-select">
+                        <option value="smooth">Suave</option>
+                        <option value="sine">Senoidal</option>
+                        <option value="fast">Acentuada</option>
+                      </select>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Volume & Luz</div>
+                  <div class="settings-three-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Espessura 3D</span>
+                        <output id="b3d-depth-label">10%</output>
+                      </div>
+                      <input id="setting-b3d-depth" type="range" min="1" max="28" step="1" value="10" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Reflexo (luz)</span>
+                        <output id="b3d-shine-label">34%</output>
+                      </div>
+                      <input id="setting-b3d-shine" type="range" min="0" max="100" step="1" value="34" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tamanho</span>
+                        <output id="b3d-size-label">90%</output>
+                      </div>
+                      <input id="setting-b3d-size" type="range" min="30" max="120" step="1" value="90" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview Escudo 3D</span>
+                  <select id="b3d-preview-select" class="tr-select tr-select-sm" aria-label="Escolher escudo para teste"></select>
+                </div>
+                <div class="b3d-preview-stage">
+                  <canvas id="b3d-preview-canvas" width="460" height="460"></canvas>
+                </div>
+                <div class="b3d-star-bar">
+                  <span id="b3d-star-info">Analisando escudo...</span>
+                  <span id="b3d-star-swatches" class="b3d-swatches"></span>
+                </div>
+                <div class="b3d-preview-actions">
+                  <button id="btn-b3d-sim-goal" type="button" class="btn btn-primary btn-sm">Simular Gol (Giro 360°)</button>
+                  <button id="btn-b3d-flip-back" type="button" class="btn btn-secondary btn-sm">Ver verso</button>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2F: CAMPEÃO — ESCUDO 3D -->
+          <section class="settings-pane" data-pane="anim-champ-badge3d">
+            <div class="pane-header">
+              <div>
+                <h3>Campeão: Escudo 3D (Tela do Vencedor)</h3>
+                <p>Tuning separado para o escudo central do Grande Campeão (balanço esquerda/direita + giro 360° automático).</p>
+              </div>
+              <button id="btn-reset-champ-badge3d" type="button" class="btn btn-ghost btn-sm">Restaurar padrão</button>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <div class="group-title">Estrelas &amp; Cor das Laterais</div>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Detectar estrelas no topo automaticamente</strong>
+                      <span>Pinta as laterais e o verso de cada estrela separada com a própria cor dela</span>
+                    </div>
+                    <input id="setting-cb3d-autostars" type="checkbox" class="switch" checked />
+                  </label>
+                  <label class="range-field">
+                    <div class="range-head">
+                      <span>Escurecer laterais e verso</span>
+                      <output id="cb3d-shade-label">50%</output>
+                    </div>
+                    <input id="setting-cb3d-shade" type="range" min="0" max="85" step="1" value="50" />
+                  </label>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Balanço &amp; Giro 360°</div>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Ângulo do balanço</span>
+                        <output id="cb3d-amp-label">25°</output>
+                      </div>
+                      <input id="setting-cb3d-amp" type="range" min="0" max="65" step="1" value="25" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tempo por balanço</span>
+                        <output id="cb3d-period-label">3.0 s</output>
+                      </div>
+                      <input id="setting-cb3d-period" type="range" min="0.8" max="5" step="0.1" value="3.0" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Balanços antes do giro 360°</span>
+                        <output id="cb3d-count-label">2×</output>
+                      </div>
+                      <input id="setting-cb3d-count" type="range" min="0" max="6" step="1" value="2" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Duração do giro 360°</span>
+                        <output id="cb3d-duration-label">0.95 s</output>
+                      </div>
+                      <input id="setting-cb3d-duration" type="range" min="0.35" max="3" step="0.01" value="0.95" />
+                    </label>
+                  </div>
+
+                  <div class="select-field">
+                    <label for="setting-cb3d-ease">Curva ease do giro 360°</label>
+                    <select id="setting-cb3d-ease" class="tr-select">
+                      <option value="smooth">Suave</option>
+                      <option value="sine">Senoidal</option>
+                      <option value="fast">Acentuada</option>
+                    </select>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Volume &amp; Luz</div>
+                  <div class="settings-three-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Espessura 3D</span>
+                        <output id="cb3d-depth-label">11%</output>
+                      </div>
+                      <input id="setting-cb3d-depth" type="range" min="1" max="28" step="1" value="11" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Reflexo (luz)</span>
+                        <output id="cb3d-shine-label">38%</output>
+                      </div>
+                      <input id="setting-cb3d-shine" type="range" min="0" max="100" step="1" value="38" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tamanho</span>
+                        <output id="cb3d-size-label">92%</output>
+                      </div>
+                      <input id="setting-cb3d-size" type="range" min="30" max="120" step="1" value="92" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Posição &amp; Fontes (Ajuste Fino)</div>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Escudo — Posição X</span>
+                        <output id="cb3d-posx-label">50%</output>
+                      </div>
+                      <input id="setting-cb3d-posx" type="range" min="20" max="80" step="0.5" value="50" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Escudo — Posição Y</span>
+                        <output id="cb3d-posy-label">340 px</output>
+                      </div>
+                      <input id="setting-cb3d-posy" type="range" min="0" max="900" step="10" value="340" />
+                    </label>
+                  </div>
+                  <div class="settings-three-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Nome — Posição Y</span>
+                        <output id="cb3d-namey-label">1380 px</output>
+                      </div>
+                      <input id="setting-cb3d-namey" type="range" min="600" max="1900" step="10" value="1380" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Fonte Time</span>
+                        <output id="cb3d-teamsize-label">168 px</output>
+                      </div>
+                      <input id="setting-cb3d-teamsize" type="range" min="70" max="260" step="2" value="168" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Fonte Jogador</span>
+                        <output id="cb3d-playersize-label">82 px</output>
+                      </div>
+                      <input id="setting-cb3d-playersize" type="range" min="36" max="140" step="2" value="82" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview Campeão 3D</span>
+                  <select id="cb3d-preview-select" class="tr-select tr-select-sm" aria-label="Escolher escudo para teste"></select>
+                </div>
+                <div class="b3d-preview-stage">
+                  <canvas id="cb3d-preview-canvas" width="460" height="460"></canvas>
+                </div>
+                <div class="b3d-preview-actions">
+                  <button id="btn-cb3d-flip-back" type="button" class="btn btn-secondary btn-sm">Ver verso</button>
+                </div>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2G: CAMPEÃO — LOGO 3D (logo.png) -->
+          <section class="settings-pane" data-pane="anim-champ-logo3d">
+            <div class="pane-header">
+              <div>
+                <h3>Campeão: Logo 3D (logo.png)</h3>
+                <p>Configuração separada para o logo do campeonato descendo no topo da tela em 3D mais fino, balançando esquerda/direita.</p>
+              </div>
+              <button id="btn-reset-champ-logo3d" type="button" class="btn btn-ghost btn-sm">Restaurar padrão</button>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <div class="settings-group">
+                  <div class="group-title">Entrada &amp; Balanço</div>
+                  <div class="settings-three-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Duração da descida</span>
+                        <output id="cl3d-drop-label">1.1 s</output>
+                      </div>
+                      <input id="setting-cl3d-drop" type="range" min="0.2" max="3" step="0.1" value="1.1" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Ângulo do balanço</span>
+                        <output id="cl3d-amp-label">14°</output>
+                      </div>
+                      <input id="setting-cl3d-amp" type="range" min="0" max="45" step="1" value="14" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tempo por balanço</span>
+                        <output id="cl3d-period-label">4.0 s</output>
+                      </div>
+                      <input id="setting-cl3d-period" type="range" min="0.8" max="8" step="0.1" value="4.0" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Volume &amp; Luz (Mais Fino)</div>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Espessura 3D</span>
+                        <output id="cl3d-depth-label">5%</output>
+                      </div>
+                      <input id="setting-cl3d-depth" type="range" min="1" max="20" step="1" value="5" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Escurecer laterais</span>
+                        <output id="cl3d-shade-label">45%</output>
+                      </div>
+                      <input id="setting-cl3d-shade" type="range" min="0" max="85" step="1" value="45" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Reflexo (luz)</span>
+                        <output id="cl3d-shine-label">28%</output>
+                      </div>
+                      <input id="setting-cl3d-shine" type="range" min="0" max="100" step="1" value="28" />
+                    </label>
+
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Tamanho</span>
+                        <output id="cl3d-size-label">92%</output>
+                      </div>
+                      <input id="setting-cl3d-size" type="range" min="30" max="130" step="1" value="92" />
+                    </label>
+                  </div>
+                </div>
+
+                <div class="settings-group">
+                  <div class="group-title">Posição do Logo (Ajuste Fino)</div>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Posição X</span>
+                        <output id="cl3d-posx-label">50%</output>
+                      </div>
+                      <input id="setting-cl3d-posx" type="range" min="20" max="80" step="0.5" value="50" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head">
+                        <span>Posição Y</span>
+                        <output id="cl3d-posy-label">28 px</output>
+                      </div>
+                      <input id="setting-cl3d-posy" type="range" min="-100" max="500" step="5" value="28" />
+                    </label>
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview Logo 3D</span>
+                  <button id="btn-cl3d-test-drop" type="button" class="btn btn-primary btn-sm">Testar Descida</button>
+                </div>
+                <div class="cl3d-preview-stage">
+                  <div id="cl3d-preview-wrap" class="cl3d-preview-wrap">
+                    <canvas id="cl3d-preview-canvas" width="600" height="220"></canvas>
+                  </div>
+                </div>
+                <p class="preview-box-hint">O logo desce suavemente ao entrar na Fase 4 (Campeão) e fica balançando no topo.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- SUB-TAB 2H: CAMPEÃO — CONFETES & FITAS -->
+          <section class="settings-pane" data-pane="anim-champ-confetti">
+            <div class="pane-header">
+              <div>
+                <h3>Campeão: Confetes &amp; Fitas (3 Efeitos)</h3>
+                <p>Ligue, desligue e ajuste individualmente cada efeito da tela do Grande Vencedor.</p>
+              </div>
+              <button id="btn-reset-champ-confetti" type="button" class="btn btn-ghost btn-sm">Restaurar padrão</button>
+            </div>
+
+            <div class="pane-split">
+              <div class="pane-controls">
+                <!-- Efeito 1: Explosões atrás do logo 3D -->
+                <div class="settings-group">
+                  <div class="group-head-row">
+                    <div class="group-title">1. Explosões atrás do Escudo 3D</div>
+                    <button id="btn-test-cf-burst" type="button" class="btn btn-secondary btn-sm">Testar este</button>
+                  </div>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Ativar explosões atrás do escudo</strong>
+                      <span>Explosões aleatórias saindo por trás do escudo 3D central</span>
+                    </div>
+                    <input id="setting-cf-burst-enabled" type="checkbox" class="switch" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Loop contínuo enquanto na tela</strong>
+                      <span>Se desativado, encerra após a duração configurada abaixo</span>
+                    </div>
+                    <input id="setting-cf-burst-loop" type="checkbox" class="switch" checked />
+                  </label>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head"><span>Intervalo entre explosões</span><output id="cf-burst-interval-label">1.4 s</output></div>
+                      <input id="setting-cf-burst-interval" type="range" min="250" max="5000" step="50" value="1400" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Duração (se sem loop)</span><output id="cf-burst-dur-label">15 s</output></div>
+                      <input id="setting-cf-burst-dur" type="range" min="2" max="60" step="1" value="15" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Partículas (mín / máx)</span><output id="cf-burst-count-label">50–100</output></div>
+                      <div class="dual-range">
+                        <input id="setting-cf-burst-cmin" type="range" min="10" max="200" step="5" value="50" />
+                        <input id="setting-cf-burst-cmax" type="range" min="20" max="300" step="5" value="100" />
+                      </div>
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Altura da origem (Y)</span><output id="cf-burst-y-label">46%</output></div>
+                      <input id="setting-cf-burst-y" type="range" min="0" max="100" step="1" value="46" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Offset Horizontal (X)</span><output id="cf-burst-x-label">50%</output></div>
+                      <input id="setting-cf-burst-x" type="range" min="0" max="100" step="1" value="50" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Tamanho dos confetes</span><output id="cf-burst-scalar-label">2.1×</output></div>
+                      <input id="setting-cf-burst-scalar" type="range" min="0.5" max="4" step="0.1" value="2.1" />
+                    </label>
+                  </div>
+                </div>
+
+                <!-- Efeito 2: Canhões Laterais -->
+                <div class="settings-group">
+                  <div class="group-head-row">
+                    <div class="group-title">2. Canhões Laterais (Esquerda &amp; Direita)</div>
+                    <button id="btn-test-cf-cannons" type="button" class="btn btn-secondary btn-sm">Testar este</button>
+                  </div>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Ativar canhões laterais</strong>
+                      <span>Jatos contínuos saindo dos cantos esquerdo e direito da tela</span>
+                    </div>
+                    <input id="setting-cf-cannons-enabled" type="checkbox" class="switch" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Loop contínuo enquanto na tela</strong>
+                      <span>Mantém os canhões disparando indefinidamente</span>
+                    </div>
+                    <input id="setting-cf-cannons-loop" type="checkbox" class="switch" />
+                  </label>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head"><span>Duração</span><output id="cf-cannons-dur-label">15 s</output></div>
+                      <input id="setting-cf-cannons-dur" type="range" min="2" max="60" step="1" value="15" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Partículas por frame</span><output id="cf-cannons-count-label">2</output></div>
+                      <input id="setting-cf-cannons-count" type="range" min="1" max="10" step="1" value="2" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Ângulo</span><output id="cf-cannons-angle-label">60°</output></div>
+                      <input id="setting-cf-cannons-angle" type="range" min="20" max="85" step="1" value="60" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Abertura (Spread)</span><output id="cf-cannons-spread-label">55°</output></div>
+                      <input id="setting-cf-cannons-spread" type="range" min="15" max="120" step="1" value="55" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Altura da origem (Y)</span><output id="cf-cannons-y-label">65%</output></div>
+                      <input id="setting-cf-cannons-y" type="range" min="0" max="100" step="1" value="65" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Offset X das bordas</span><output id="cf-cannons-x-label">0%</output></div>
+                      <input id="setting-cf-cannons-x" type="range" min="0" max="35" step="1" value="0" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Tamanho dos confetes</span><output id="cf-cannons-scalar-label">2.0×</output></div>
+                      <input id="setting-cf-cannons-scalar" type="range" min="0.5" max="4" step="0.1" value="2.0" />
+                    </label>
+                  </div>
+                  <div class="settings-two-col">
+                    <div class="color-row compact">
+                      <div><strong>Cor 1</strong></div>
+                      <div class="color-picker-wrap">
+                        <input id="setting-cf-cannons-c1" type="color" value="#bb0000" />
+                        <code id="cf-cannons-c1-hex">#bb0000</code>
+                      </div>
+                    </div>
+                    <div class="color-row compact">
+                      <div><strong>Cor 2</strong></div>
+                      <div class="color-picker-wrap">
+                        <input id="setting-cf-cannons-c2" type="color" value="#ffffff" />
+                        <code id="cf-cannons-c2-hex">#ffffff</code>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Efeito 3: Chuva de Confetes & Fitas -->
+                <div class="settings-group">
+                  <div class="group-head-row">
+                    <div class="group-title">3. Chuva de Confetes &amp; Fitas (Ribbons)</div>
+                    <button id="btn-test-cf-rain" type="button" class="btn btn-secondary btn-sm">Testar este</button>
+                  </div>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Ativar chuva de confetes do topo</strong>
+                      <span>Confetes coloridos caindo do topo da tela com gravidade</span>
+                    </div>
+                    <input id="setting-cf-rain-enabled" type="checkbox" class="switch" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Ativar fitas/serpentinas (Ribbons)</strong>
+                      <span>Fitas ondulantes caindo junto com a chuva de confetes</span>
+                    </div>
+                    <input id="setting-cf-ribbons-enabled" type="checkbox" class="switch" checked />
+                  </label>
+                  <label class="toggle-row">
+                    <div>
+                      <strong>Loop contínuo enquanto na tela</strong>
+                      <span>Mantém a chuva e fitas ativas sem encerrar</span>
+                    </div>
+                    <input id="setting-cf-rain-loop" type="checkbox" class="switch" />
+                  </label>
+                  <div class="settings-two-col">
+                    <label class="range-field">
+                      <div class="range-head"><span>Duração</span><output id="cf-rain-dur-label">6 s</output></div>
+                      <input id="setting-cf-rain-dur" type="range" min="2" max="60" step="1" value="6" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Partículas por disparo</span><output id="cf-rain-count-label">8</output></div>
+                      <input id="setting-cf-rain-count" type="range" min="1" max="24" step="1" value="8" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Gravidade</span><output id="cf-rain-gravity-label">1.2</output></div>
+                      <input id="setting-cf-rain-gravity" type="range" min="0.4" max="2.5" step="0.1" value="1.2" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Intervalo das fitas</span><output id="cf-ribbon-int-label">2.0 s</output></div>
+                      <input id="setting-cf-ribbon-int" type="range" min="0.5" max="8" step="0.5" value="2.0" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Delay das fitas</span><output id="cf-ribbon-delay-label">2.0 s</output></div>
+                      <input id="setting-cf-ribbon-delay" type="range" min="0" max="6" step="0.5" value="2.0" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Abertura (Spread)</span><output id="cf-rain-spread-label">70°</output></div>
+                      <input id="setting-cf-rain-spread" type="range" min="20" max="150" step="5" value="70" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Offset Topo (Y)</span><output id="cf-rain-y-label">0%</output></div>
+                      <input id="setting-cf-rain-y" type="range" min="-10" max="30" step="1" value="0" />
+                    </label>
+                    <label class="range-field">
+                      <div class="range-head"><span>Tamanho dos confetes</span><output id="cf-rain-scalar-label">2.0×</output></div>
+                      <input id="setting-cf-rain-scalar" type="range" min="0.5" max="4" step="0.1" value="2.0" />
+                    </label>
+                  </div>
+                  <div class="cf-colors-4">
+                    <input id="setting-cf-rain-c0" type="color" value="#FFD700" title="Cor 1" />
+                    <input id="setting-cf-rain-c1" type="color" value="#FF69B4" title="Cor 2" />
+                    <input id="setting-cf-rain-c2" type="color" value="#00CED1" title="Cor 3" />
+                    <input id="setting-cf-rain-c3" type="color" value="#FF4500" title="Cor 4" />
+                  </div>
+                </div>
+              </div>
+
+              <aside class="pane-preview-box">
+                <div class="preview-box-head">
+                  <span>Preview Confetes Campeão</span>
+                  <div class="preview-head-actions">
+                    <button id="btn-cf-preview-all" type="button" class="btn btn-primary btn-sm">Testar Todos</button>
+                    <button id="btn-cf-preview-stop" type="button" class="btn btn-ghost btn-sm">Parar</button>
+                  </div>
+                </div>
+                <div class="cf-champ-preview-stage">
+                  <canvas id="cf-champ-behind-canvas" class="cf-pv-layer cf-pv-behind" width="640" height="360"></canvas>
+                  <div class="cf-pv-badge-mock">CAMPEÃO 3D</div>
+                  <canvas id="cf-champ-front-canvas" class="cf-pv-layer cf-pv-front" width="640" height="360"></canvas>
+                  <div class="cf-pv-markers" aria-hidden="true">
+                    <span id="cf-mk-burst" class="cf-mk cf-mk-burst" title="Origem da Explosão"></span>
+                    <span id="cf-mk-cannon-l" class="cf-mk cf-mk-cannon" title="Canhão Esquerdo"></span>
+                    <span id="cf-mk-cannon-r" class="cf-mk cf-mk-cannon" title="Canhão Direito"></span>
+                    <span id="cf-mk-rain" class="cf-mk-rain-line" title="Linha de Origem da Chuva"></span>
+                  </div>
+                </div>
+                <p class="preview-box-hint">As explosões do efeito 1 saem atrás do escudo; canhões laterais e chuva/fitas aparecem na frente.</p>
+              </aside>
+            </div>
+          </section>
+
+          <!-- TAB 3: ÁUDIO (CLASSIFICAÇÃO) -->
+          <section class="settings-pane" data-pane="audio">
+            <div class="pane-header">
+              <div>
+                <h3>Áudio de Classificação</h3>
+                <p>Envie um efeito sonoro para tocar no OBS sempre que um time avançar de fase.</p>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <label class="toggle-row">
+                <div>
+                  <strong>Ativar som ao classificar</strong>
+                  <span>Reproduz o áudio enviado no overlay ao classificar/avançar um time</span>
+                </div>
+                <input id="setting-sound-enabled" type="checkbox" class="switch" checked />
+              </label>
+
+              <div class="sound-card">
+                <div>
+                  <strong>Arquivo de áudio atual</strong>
+                  <span id="sound-filename" class="sound-filename">Nenhum som enviado</span>
+                </div>
+                <div class="sound-actions">
+                  <button id="btn-upload-sound" type="button" class="btn btn-primary btn-sm">Enviar som</button>
+                  <button id="btn-test-sound" type="button" class="btn btn-secondary btn-sm">Testar</button>
+                  <button id="btn-delete-sound" type="button" class="btn btn-ghost btn-sm">Remover</button>
+                  <input id="sound-file-input" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" hidden />
+                </div>
+              </div>
+
+              <label class="range-field">
+                <div class="range-head">
+                  <span>Volume de reprodução</span>
+                  <output id="sound-volume-label">80%</output>
+                </div>
+                <input id="setting-sound-volume" type="range" min="0" max="100" value="80" />
+              </label>
+            </div>
+          </section>
+
+          <!-- TAB 4: SOUNDPAD -->
+          <section class="settings-pane" data-pane="soundpad">
+            <div class="pane-header">
+              <div>
+                <h3>Configurações do Soundpad</h3>
+                <p>Controle o comportamento, roteamento de áudio e exibição do Soundpad no painel e na live.</p>
+              </div>
+              <a href="/soundpad" target="_blank" rel="noopener" class="btn btn-secondary btn-sm">Abrir /soundpad</a>
+            </div>
+
+            <div class="settings-group">
+              <label class="toggle-row">
+                <div>
+                  <strong>Mostrar Soundpad no painel principal</strong>
+                  <span>Exibe nas laterais do Preview ao Vivo ou em uma 3ª coluna à direita quando o preview está fechado</span>
+                </div>
+                <input id="setting-sp-enabled-panel" type="checkbox" class="switch" checked />
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <strong>Permitir sobrepor sons</strong>
+                  <span>Quando desativado, tocar um novo som interrompe automaticamente o som anterior</span>
+                </div>
+                <input id="setting-sp-overlap" type="checkbox" class="switch" checked />
+              </label>
+
+              <label class="range-field">
+                <div class="range-head">
+                  <span>Volume Global do Soundpad</span>
+                  <output id="sp-cfg-volume-label">85%</output>
+                </div>
+                <input id="setting-sp-global-volume" type="range" min="0" max="100" value="85" />
+              </label>
+            </div>
+
+            <div class="settings-group">
+              <div class="group-title">Roteamento de Áudio</div>
+              <label class="toggle-row">
+                <div>
+                  <strong>Mutar som no Painel (tocar só na Live/OBS)</strong>
+                  <span>Você não ouve os pads no navegador do painel, apenas quem assiste no OBS</span>
+                </div>
+                <input id="setting-sp-mute-panel" type="checkbox" class="switch" />
+              </label>
+
+              <label class="toggle-row">
+                <div>
+                  <strong>Mutar som na Live / OBS (tocar só no Painel)</strong>
+                  <span>Ideal para testar efeitos sonoros localmente sem vazar para a transmissão</span>
+                </div>
+                <input id="setting-sp-mute-live" type="checkbox" class="switch" />
+              </label>
+
+              <div class="select-field">
+                <label for="setting-sp-event-mode">Quando houver vários sons no mesmo evento</label>
+                <select id="setting-sp-event-mode" class="tr-select">
+                  <option value="all">Tocar todos juntos</option>
+                  <option value="random">Sortear 1 aleatório</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="group-title">Layout & Formato dos Botões</div>
+              <label class="toggle-row">
+                <div>
+                  <strong>Botões quadrados (1:1)</strong>
+                  <span>Deixa os botões do Soundpad em formato quadrado estilo Stream Deck</span>
+                </div>
+                <input id="setting-sp-square-pads" type="checkbox" class="switch" checked />
+              </label>
+
+              <div class="settings-two-col">
+                <div class="select-field">
+                  <label for="setting-sp-preview-columns">Colunas à direita do Preview ao Vivo</label>
+                  <select id="setting-sp-preview-columns" class="tr-select">
+                    <option value="2">2 colunas</option>
+                    <option value="3">3 colunas (padrão)</option>
+                    <option value="4">4 colunas</option>
+                  </select>
+                </div>
+
+                <div class="select-field">
+                  <label for="setting-sp-columns">Colunas na 3ª coluna (Preview fechado)</label>
+                  <select id="setting-sp-columns" class="tr-select">
+                    <option value="1">1 coluna (botões largos)</option>
+                    <option value="2">2 colunas (compacto)</option>
+                    <option value="3">3 colunas (grade densa)</option>
+                  </select>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- TAB 5: BACKUP & RESET -->
+          <section class="settings-pane" data-pane="backup">
+            <div class="pane-header">
+              <div>
+                <h3>Backup Completo & Reset</h3>
+                <p>Exporte ou restaure todo o campeonato (jogos, fases, todas as configurações, logos e áudios).</p>
+              </div>
+            </div>
+
+            <div class="settings-group highlight-card">
+              <div class="group-title">Backup Completo com Mídias e Configurações (.zip)</div>
+              <p class="group-desc">Salva e restaura todas as fases, placares, todas as configurações do painel, logos enviadas e som.</p>
+              <div class="backup-actions">
+                <button id="btn-export-zip" type="button" class="btn btn-primary">Exportar Backup (.zip)</button>
+                <button id="btn-import-zip" type="button" class="btn btn-secondary">Importar Backup (.zip)</button>
+                <input id="import-zip-input" type="file" accept=".zip,application/zip" hidden />
+              </div>
+            </div>
+
+            <div class="settings-group">
+              <div class="group-title">Backup Somente Dados e Configurações (.json)</div>
+              <p class="group-desc">Inclui confrontos, fases e todas as configurações (sem embutir arquivos PNG/MP3).</p>
+              <div class="backup-actions">
+                <button id="btn-export-json" type="button" class="btn btn-secondary">Exportar JSON</button>
+                <button id="btn-import-json" type="button" class="btn btn-secondary">Importar JSON</button>
+                <input id="import-json-input" type="file" accept=".json,application/json" hidden />
+              </div>
+            </div>
+
+            <div class="settings-group danger-card">
+              <div class="group-title danger-title">Zona de Reset das Partidas</div>
+              <p class="group-desc">Resetar todas as partidas mantém os jogadores, times e logos da Fase 1 e todas as configurações, mas zera placares, Fase 2 e Final. Apagar todos os dados deixa tudo em branco para começar um novo campeonato do zero (mantendo as configurações e os arquivos da galeria de logos).</p>
+              <div class="danger-zone">
+                <button id="btn-reset-scores" type="button" class="btn btn-danger-outline">
+                  Resetar todas as partidas (manter times da Fase 1)
+                </button>
+                <button id="btn-reset-phase2-modal" type="button" class="btn btn-danger-outline">
+                  Limpar apenas Fase 2
+                </button>
+                <button id="btn-reset-phase3-modal" type="button" class="btn btn-danger-outline">
+                  Limpar apenas Final
+                </button>
+                <button id="btn-wipe-all" type="button" class="btn btn-danger">
+                  Apagar todos os dados de times e jogadores (Começar do zero)
+                </button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+
+      <footer class="modal-footer">
+        <div class="modal-footer-left">
+          <button id="btn-settings-defaults" type="button" class="btn btn-danger-outline btn-sm">
+            Restaurar tudo pro padrão (apenas configs)
+          </button>
+          <span id="settings-dirty-badge" class="dirty-badge" hidden>Alterações não salvas</span>
+        </div>
+        <div class="modal-footer-right">
+          <button id="btn-settings-cancel" type="button" class="btn btn-secondary">Cancelar</button>
+          <button id="btn-settings-apply" type="button" class="btn btn-secondary" hidden>Aplicar</button>
+          <button id="btn-settings-save" type="button" class="btn btn-primary">Salvar</button>
+        </div>
+      </footer>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/@tsparticles/confetti@4.6.0/tsparticles.confetti.bundle.min.js"></script>
+  <script src="/confetti-engine.js"></script>
+  <script src="/panel.js"></script>
+</body>
+
+</html>

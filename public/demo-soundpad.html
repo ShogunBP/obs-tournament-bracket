@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Soundpad — Copa Bomba Patch (Demo ao Vivo)</title>
+  <link rel="icon" type="image/png" href="../assets/logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link
+    href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Inter:wght@400;500;600;700&display=swap"
+    rel="stylesheet" />
+  <link rel="stylesheet" href="./soundpad.css" />
+</head>
+
+<body>
+  <header class="sp-topbar">
+    <div class="sp-brand">
+      <span class="brand-dot"></span>
+      <div>
+        <h1>Soundpad — Copa Bomba Patch (Demo)</h1>
+        <p class="subtitle">Controle independente sincronizado com o Painel e Preview</p>
+      </div>
+      <span id="sp-sse-badge" class="status-badge status-connecting">Conectando...</span>
+    </div>
+    <div class="sp-top-actions">
+      <a href="../demo.html" class="btn btn-secondary">Voltar ao Painel</a>
+    </div>
+  </header>
+
+  <section class="sp-toolbar">
+    <div class="sp-toolbar-group">
+      <button id="btn-sp-stop-all" type="button" class="btn btn-danger-outline">Parar Todos os Sons</button>
+      <button id="btn-sp-mute-panel" type="button" class="btn btn-secondary">Painel: Som</button>
+      <button id="btn-sp-mute-live" type="button" class="btn btn-secondary">Live (OBS): Som</button>
+      <label class="sp-local-listen">
+        <input id="sp-listen-here" type="checkbox" checked />
+        <span>Ouvir nesta aba</span>
+      </label>
+    </div>
+    <div class="sp-global-vol">
+      <span>Volume Global</span>
+      <input id="sp-global-vol" type="range" min="0" max="100" value="85" />
+      <output id="sp-global-vol-label">85%</output>
+    </div>
+  </section>
+
+  <main class="sp-main">
+    <div id="sp-grid" class="sp-grid" aria-live="polite"></div>
+  </main>
+
+  <div id="sp-modal" class="modal-backdrop" hidden>
+    <div class="modal sp-modal-dialog" role="dialog" aria-modal="true" aria-labelledby="sp-modal-title">
+      <div class="modal-header">
+        <h2 id="sp-modal-title">Modo Demo</h2>
+        <button type="button" id="btn-sp-modal-close" class="btn-icon" aria-label="Fechar">&times;</button>
+      </div>
+      <form id="sp-form" class="modal-body">
+        <input id="sp-edit-id" type="hidden" value="" />
+        <input id="sp-audio" type="file" accept=".mp3,.wav,.ogg,.m4a,.webm,audio/*" hidden />
+        <input id="sp-image" type="file" accept=".png,.jpg,.jpeg,.webp,.svg,.gif,image/*" hidden />
+        <label class="field sp-name-field">
+          <span>Nome do botão</span>
+          <input id="sp-name" type="text" maxlength="60" required />
+        </label>
+        <div class="modal-actions">
+          <button type="button" id="btn-sp-cancel" class="btn btn-secondary">Fechar</button>
+          <button type="submit" class="btn btn-primary">Salvar</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div id="toast" class="toast" hidden></div>
+  <script src="./demo-mock.js"></script>
+  <script src="./soundpad.js"></script>
+</body>
+
+</html>

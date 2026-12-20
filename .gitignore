@@ -1,0 +1,15 @@
+# Dependências
+node_modules/
+
+# Estado dinâmico do campeonato (gerado automaticamente a partir do tabela.txt)
+data/tournament.json
+
+# Uploads locais de áudio e mídia do soundpad/efeitos
+data/uploads/sounds/
+data/uploads/soundpad/
+
+# Logs e arquivos temporários do sistema
+*.log
+npm-debug.log*
+.DS_Store
+Thumbs.db

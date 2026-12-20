@@ -3,7 +3,7 @@
 
   const scriptSrc = document.currentScript ? document.currentScript.src : window.location.href;
   const REPO_ROOT = new URL('../', scriptSrc).href;
-  const STORAGE_KEY = 'obs_bracket_demo_state_v1';
+  const STORAGE_KEY = 'obs_bracket_demo_state_v2';
   const INIT_UI_KEY = 'obs_bracket_demo_ui_init_v1';
   const CHANNEL_NAME = 'obs_bracket_demo_sse_v1';
 
@@ -491,6 +491,42 @@
     );
   }
 
+  function propagateSlotToPhase2Or3(state, targetRound, targetIdx, targetSlot, sideData, isCleared) {
+    if (targetRound === 'phase3') {
+      const p3Slot = targetIdx === 0 ? 'left' : 'right';
+      if (isCleared) {
+        state.phase3[p3Slot] = { player: '', team: '', logo: '' };
+        if (state.phase3.winner === p3Slot) {
+          state.phase3.winner = null;
+        }
+      } else if (sideData) {
+        state.phase3[p3Slot] = { ...sideData };
+      }
+      return;
+    }
+
+    const targetMatch = state.phase2?.[targetRound]?.[targetIdx];
+    if (!targetMatch) return;
+
+    const nextRound =
+      targetRound === 'oitavas' ? 'quartas' : targetRound === 'quartas' ? 'semis' : 'phase3';
+    const nextIdx = targetRound === 'semis' ? targetIdx : Math.floor(targetIdx / 2);
+    const nextSlot = targetIdx % 2 === 0 ? 'top' : 'bottom';
+
+    if (isCleared) {
+      targetMatch[targetSlot] = { player: '', team: '', logo: '' };
+      if (targetMatch.winner === targetSlot) {
+        targetMatch.winner = null;
+        propagateSlotToPhase2Or3(state, nextRound, nextIdx, nextSlot, null, true);
+      }
+    } else if (sideData) {
+      targetMatch[targetSlot] = { ...sideData };
+      if (targetMatch.winner === targetSlot) {
+        propagateSlotToPhase2Or3(state, nextRound, nextIdx, nextSlot, targetMatch[targetSlot], false);
+      }
+    }
+  }
+
   function applyMatchLifecycle(current, patch, winnerKey, leftKey, rightKey, scoreLeftKey, scoreRightKey) {
     const hasWinner = Object.prototype.hasOwnProperty.call(patch, winnerKey);
     let nextWinner = hasWinner
@@ -578,8 +614,18 @@
       const idx = state.matches.findIndex((m) => m.id === id);
       if (idx === -1) return jsonRes({ error: 'Not found' }, 404);
       const before = state.matches[idx];
+      const hasQualifiedPatch = Object.prototype.hasOwnProperty.call(body, 'qualified');
       const after = applyMatchLifecycle(before, body, 'qualified', 'left', 'right', 'scoreLeft', 'scoreRight');
       state.matches[idx] = after;
+
+      const oitavasIdx = Math.floor(idx / 2);
+      const oitavasSlot = idx % 2 === 0 ? 'top' : 'bottom';
+      if (after.qualified === 'left' || after.qualified === 'right') {
+        propagateSlotToPhase2Or3(state, 'oitavas', oitavasIdx, oitavasSlot, after[after.qualified], false);
+      } else if (hasQualifiedPatch && body.qualified === null && before.qualified) {
+        propagateSlotToPhase2Or3(state, 'oitavas', oitavasIdx, oitavasSlot, null, true);
+      }
+
       const events = collectMatchAnimEvents(before, after, {
         phase: 1, index: idx, id, sideA: 'left', sideB: 'right', scoreA: 'scoreLeft', scoreB: 'scoreRight', winnerKey: 'qualified',
       });
@@ -598,8 +644,19 @@
       const idx = list.findIndex((m) => m.id === id);
       if (idx === -1) return jsonRes({ error: 'Not found' }, 404);
       const before = list[idx];
+      const hasWinnerPatch = Object.prototype.hasOwnProperty.call(body, 'winner');
       const after = applyMatchLifecycle(before, body, 'winner', 'top', 'bottom', 'scoreTop', 'scoreBottom');
       list[idx] = after;
+
+      const nextRound = round === 'oitavas' ? 'quartas' : round === 'quartas' ? 'semis' : 'phase3';
+      const nextIdx = round === 'semis' ? idx : Math.floor(idx / 2);
+      const nextSlot = idx % 2 === 0 ? 'top' : 'bottom';
+      if (after.winner === 'top' || after.winner === 'bottom') {
+        propagateSlotToPhase2Or3(state, nextRound, nextIdx, nextSlot, after[after.winner], false);
+      } else if (hasWinnerPatch && body.winner === null && before.winner) {
+        propagateSlotToPhase2Or3(state, nextRound, nextIdx, nextSlot, null, true);
+      }
+
       const events = collectMatchAnimEvents(before, after, {
         phase: 2, round, index: idx, id, sideA: 'top', sideB: 'bottom', scoreA: 'scoreTop', scoreB: 'scoreBottom', winnerKey: 'winner',
       });
